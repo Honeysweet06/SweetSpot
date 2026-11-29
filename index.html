@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honeybunch Guest Wi-Fi</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px 15px;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #fff7f1, #f9dce8);
+  color: #382a30;
+}
+
+header {
+  text-align: center;
+  margin: 25px 0;
+}
+
+header h1 {
+  color: #9b385b;
+  font-family: Georgia, serif;
+}
+
+header p {
+  color: #76545f;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  margin: 18px auto;
+  max-width: 500px;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #00000010;
+}
+
+h2 {
+  color: #9b385b;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 30px;
+  background: #9b385b;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+button.secondary {
+  background: #668b70;
+}
+
+.voucher {
+  padding: 18px;
+  margin: 15px 0;
+  text-align: center;
+  background: #fff0f5;
+  border: 1px dashed #9b385b;
+  border-radius: 12px;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.timer {
+  text-align: center;
+  color: #668b70;
+  font-size: 35px;
+  font-weight: bold;
+}
+
+.note {
+  color: #76545f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none;
+}
+
+.record {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #76545f;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Honeybunch Sweet Delicacy</h1>
+  <p>Good moods sweetly served ♡</p>
+  <p>Guest Wi-Fi Portal</p>
+</header>
+
+<section class="card">
+  <h2>Welcome!</h2>
+  <p>Enjoy your visit and complimentary guest Wi-Fi.</p>
+
+  <button onclick="generateVoucher()">
+    Get Free Wi-Fi
+  </button>
+
+  <div id="voucherArea" class="hidden">
+    <p>Your demo voucher code:</p>
+    <div class="voucher" id="voucherCode"></div>
+
+    <p class="note">Demo session remaining:</p>
+    <div class="timer" id="timer">60:00</div>
+
+    <p class="note" id="status">
+      Demo voucher generated.
+    </p>
+
+    <button class="secondary" onclick="generateVoucher()">
+      Generate New Demo Voucher
+    </button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>How It Works</h2>
+  <ol>
+    <li>Scan the café QR code.</li>
+    <li>Open the Wi-Fi portal.</li>
+    <li>Tap Get Free Wi-Fi.</li>
+    <li>Receive your demo voucher.</li>
+  </ol>
+  <p class="note">
+    This is a demonstration. Actual internet access
+    requires router integration.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Admin Dashboard</h2>
+
+  <p>Total Vouchers: <b id="total">0</b></p>
+  <p>Active: <b id="active">0</b></p>
+  <p>Expired: <b id="expired">0</b></p>
+
+  <div id="records">
+    No vouchers generated yet.
+  </div>
+</section>
+
+<footer>
+  © 2026 Honeybunch Sweet Delicacy
+</footer>
+
+<script>
+let vouchers = [];
+let currentVoucher = null;
+let countdown;
+
+function generateVoucher() {
+  const code = "HB-" +
+    Math.random().toString(36).substring(2,6).toUpperCase() +
+    "-" +
+    Math.random().toString(36).substring(2,6).toUpperCase();
+
+  currentVoucher = {
+    code: code,
+    end: Date.now() + 3600000,
+    status: "Active"
+  };
+
+  vouchers.push(currentVoucher);
+
+  document.getElementById("voucherArea")
+    .classList.remove("hidden");
+
+  document.getElementById("voucherCode")
+    .textContent = code;
+
+  document.getElementById("status")
+    .textContent = "Demo voucher generated successfully!";
+
+  clearInterval(countdown);
+
+  updateTimer();
+  countdown = setInterval(updateTimer, 1000);
+
+  updateDashboard();
+}
+
+function updateTimer() {
+  if (!currentVoucher) return;
+
+  let remaining = Math.max(
+    0,
+    currentVoucher.end - Date.now()
+  );
+
+  let minutes = Math.floor(remaining / 60000);
+  let seconds = Math.floor((remaining % 60000) / 1000);
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  if (remaining === 0) {
+    currentVoucher.status = "Expired";
+
+    document.getElementById("status")
+      .textContent = "Demo session expired.";
+
+    clearInterval(countdown);
+    updateDashboard();
+  }
+}
+
+function updateDashboard() {
+  document.getElementById("total").textContent =
+    vouchers.length;
+
+  document.getElementById("active").textContent =
+    vouchers.filter(v => v.status === "Active").length;
+
+  document.getElementById("expired").textContent =
+    vouchers.filter(v => v.status === "Expired").length;
+
+  document.getElementById("records").innerHTML =
+    vouchers.slice().reverse().map(v =>
+      `<div class="record">
+        <b>${v.code}</b> — ${v.status}
+      </div>`
+    ).join("");
+}
+</script>
+
+</body>
+</html>
